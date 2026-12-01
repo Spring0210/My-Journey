@@ -20,4 +20,18 @@ class ToolSchemasTest {
             assertThat(arr.get(i).get("input_schema")).isNotNull();
         }
     }
+
+    @Test
+    void updateDocument_exposesEntryDate() {
+        // Without this property, MCP clients and the in-app agent have no way
+        // to fix a journal entry filed under the wrong day.
+        JsonNode update = null;
+        for (JsonNode s : ToolSchemas.allSchemas()) {
+            if (ToolSchemas.NAME_UPDATE_DOCUMENT.equals(s.get("name").asText())) update = s;
+        }
+        assertThat(update).isNotNull();
+        JsonNode prop = update.get("input_schema").get("properties").get("entry_date");
+        assertThat(prop).isNotNull();
+        assertThat(prop.get("format").asText()).isEqualTo("date");
+    }
 }

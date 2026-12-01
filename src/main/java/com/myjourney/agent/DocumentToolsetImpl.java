@@ -13,6 +13,7 @@ import com.myjourney.repository.SpaceRepository;
 import com.myjourney.repository.UserRepository;
 import com.myjourney.service.DocumentService;
 import com.myjourney.service.SpaceService;
+import com.myjourney.service.UserDateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -43,6 +44,7 @@ public class DocumentToolsetImpl implements DocumentToolset {
     @Autowired private UserRepository userRepository;
     @Autowired private SpaceRepository spaceRepository;
     @Autowired private SpaceMemberRepository spaceMemberRepository;
+    @Autowired private UserDateService userDateService;
 
     @Override
     public ToolSearchResult searchDocuments(Integer userId,
@@ -177,7 +179,8 @@ public class DocumentToolsetImpl implements DocumentToolset {
         LocalDate effectiveEntryDate;
         if (inPersonalSpace) {
             type = Document.DocType.JOURNAL;
-            effectiveEntryDate = entryDate != null ? entryDate : LocalDate.now();
+            // "Today" in the user's own timezone, not the server's (UTC).
+            effectiveEntryDate = entryDate != null ? entryDate : userDateService.today(userId);
         } else {
             type = Document.DocType.NOTE;
             effectiveEntryDate = null;
@@ -192,8 +195,9 @@ public class DocumentToolsetImpl implements DocumentToolset {
                                               Long documentId,
                                               String title,
                                               String content,
-                                              List<String> tags) {
-        Document d = documentService.updateDocument(userId, documentId, title, content, tags);
+                                              List<String> tags,
+                                              LocalDate entryDate) {
+        Document d = documentService.updateDocument(userId, documentId, title, content, tags, entryDate);
         return getDocument(userId, d.getId());
     }
 

@@ -206,6 +206,9 @@ export default function DocumentEditPage() {
           title: title.trim(),
           content,
           tags,
+          // Without this the date picker looked editable but the change
+          // was silently dropped on save.
+          ...(docType === 'JOURNAL' ? { entryDate } : {}),
         })
         savedDocId = documentId!
       }

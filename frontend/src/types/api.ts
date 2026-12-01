@@ -285,6 +285,8 @@ export interface UpdateDocumentRequest {
   title?: string
   content?: string
   tags?: string[]
+  // YYYY-MM-DD; JOURNAL docs only (server rejects it on notes)
+  entryDate?: string
 }
 
 // ── Generic API error ─────────────────────────────────────

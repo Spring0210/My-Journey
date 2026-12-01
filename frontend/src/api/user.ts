@@ -31,3 +31,28 @@ export function changePassword(code: string, newPassword: string): Promise<void>
     body: JSON.stringify({ code, newPassword }),
   })
 }
+
+// PUT /api/profile/timezone — store the browser's IANA zone (e.g.
+// "America/Los_Angeles") so the server computes "today" in the user's own
+// calendar for journal entries created via MCP or the in-app agent.
+export function updateTimezone(timezone: string): Promise<void> {
+  return apiRequest('/profile/timezone', {
+    method: 'PUT',
+    body: JSON.stringify({ timezone }),
+  })
+}
+
+// Best-effort background sync, called once per app load. Deliberately not
+// cached in localStorage: if the user travels or logs in from a device in
+// another zone, the server should pick up whichever device was used last.
+// Failures are swallowed -- a missed sync only means the server keeps the
+// previous zone (or its UTC fallback), never a broken page.
+export async function syncBrowserTimezone(): Promise<void> {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (!timezone) return
+  try {
+    await updateTimezone(timezone)
+  } catch {
+    // Non-critical; ignore.
+  }
+}

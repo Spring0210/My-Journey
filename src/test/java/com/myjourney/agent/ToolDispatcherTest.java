@@ -108,7 +108,16 @@ class ToolDispatcherTest {
 
         dispatcher.dispatch(42, "update_document", args);
 
-        verify(toolset).updateDocument(42, 5L, "new title", null, null);
+        verify(toolset).updateDocument(42, 5L, "new title", null, null, null);
+    }
+
+    @Test
+    void updateDocument_parsesEntryDate() throws Exception {
+        JsonNode args = mapper.readTree("{\"document_id\":5,\"entry_date\":\"2026-11-30\"}");
+
+        dispatcher.dispatch(42, "update_document", args);
+
+        verify(toolset).updateDocument(42, 5L, null, null, null, LocalDate.parse("2026-11-30"));
     }
 
     @Test

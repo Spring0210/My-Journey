@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import { apiRequest } from '@/api/client'
+import { syncBrowserTimezone } from '@/api/user'
 import { AppLayoutContext } from '@/context/AppLayoutContext'
 import { ToastProvider, ConfirmProvider } from '@/components/feedback'
 
@@ -38,6 +39,10 @@ export default function AppLayout() {
   }
 
   useEffect(() => { fetchNotifCount() }, [])
+
+  // Report the browser's timezone once per app load (AppLayout only mounts
+  // for authenticated routes) so server-side "today" matches the user.
+  useEffect(() => { syncBrowserTimezone() }, [])
 
   return (
     <ToastProvider>
