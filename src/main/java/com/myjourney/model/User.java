@@ -29,6 +29,11 @@ public class User {
     @Column(name = "google_id", unique = true)
     private String googleId;
 
+    // IANA timezone id reported by the user's browser (e.g. "Asia/Shanghai").
+    // Null until the web app syncs it; see UserDateService for the fallback.
+    @Column(length = 64)
+    private String timezone;
+
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -46,4 +51,7 @@ public class User {
 
     public String getGoogleId() { return googleId; }
     public void setGoogleId(String googleId) { this.googleId = googleId; }
+
+    public String getTimezone() { return timezone; }
+    public void setTimezone(String timezone) { this.timezone = timezone; }
 }

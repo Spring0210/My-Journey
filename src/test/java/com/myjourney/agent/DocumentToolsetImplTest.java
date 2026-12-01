@@ -163,6 +163,74 @@ class DocumentToolsetImplTest {
     }
 
     @Test
+    void createDocument_inPersonalSpace_defaultsToTodayInUsersTimezone() {
+        // UTC+14 and UTC-11 are 25h apart, so at any instant their calendar
+        // dates differ and at least one differs from the server's UTC date.
+        // Asserting both proves "today" follows the user's zone, not the JVM's.
+        for (String zone : List.of("Pacific/Kiritimati", "Pacific/Pago_Pago")) {
+            var user = AgentTestFixture.saveUser(userRepository, "tz");
+            user.setTimezone(zone);
+            userRepository.save(user);
+            var personal = AgentTestFixture.savePersonalSpace(spaceRepository, user);
+            AgentTestFixture.saveOwnerMember(spaceMemberRepository, personal, user);
+
+            ToolDocumentDetail d = toolset.createDocument(
+                    user.getId(), "tz check", "body", null, null, null);
+
+            assertThat(d.entryDate())
+                    .as("entry date for user in %s", zone)
+                    .isEqualTo(java.time.LocalDate.now(java.time.ZoneId.of(zone)));
+        }
+    }
+
+    @Test
+    void updateDocument_setsEntryDateOnJournal() {
+        var alice = AgentTestFixture.saveUser(userRepository, "alice");
+        var personal = AgentTestFixture.savePersonalSpace(spaceRepository, alice);
+        AgentTestFixture.saveOwnerMember(spaceMemberRepository, personal, alice);
+        ToolDocumentDetail created = toolset.createDocument(
+                alice.getId(), "misdated", "body", null,
+                java.time.LocalDate.of(2026, 12, 1), null);
+
+        ToolDocumentDetail updated = toolset.updateDocument(
+                alice.getId(), created.id(), null, null, null,
+                java.time.LocalDate.of(2026, 11, 30));
+
+        assertThat(updated.entryDate()).isEqualTo(java.time.LocalDate.of(2026, 11, 30));
+        // Untouched fields stay as they were.
+        assertThat(updated.title()).isEqualTo("misdated");
+    }
+
+    @Test
+    void updateDocument_nullEntryDateLeavesDateUnchanged() {
+        var alice = AgentTestFixture.saveUser(userRepository, "alice");
+        var personal = AgentTestFixture.savePersonalSpace(spaceRepository, alice);
+        AgentTestFixture.saveOwnerMember(spaceMemberRepository, personal, alice);
+        ToolDocumentDetail created = toolset.createDocument(
+                alice.getId(), "dated", "body", null,
+                java.time.LocalDate.of(2026, 5, 15), null);
+
+        ToolDocumentDetail updated = toolset.updateDocument(
+                alice.getId(), created.id(), "renamed", null, null, null);
+
+        assertThat(updated.entryDate()).isEqualTo(java.time.LocalDate.of(2026, 5, 15));
+    }
+
+    @Test
+    void updateDocument_rejectsEntryDateOnNote() {
+        AgentTestFixture f = AgentTestFixture.createTwoUsersTwoSpacesAlpha(
+                userRepository, spaceRepository, spaceMemberRepository, documentRepository);
+        Long noteId = firstDocId(f.space1);
+
+        // entry_date is JOURNAL-only; a NOTE must refuse it loudly so the LLM
+        // learns instead of silently believing the date was saved.
+        assertThatThrownBy(() -> toolset.updateDocument(
+                f.user1.getId(), noteId, null, null, null,
+                java.time.LocalDate.of(2026, 11, 30)))
+                .isInstanceOf(AppException.class);
+    }
+
+    @Test
     void addComment_thenGetComments_roundTrips() {
         AgentTestFixture f = AgentTestFixture.createTwoUsersTwoSpacesAlpha(
                 userRepository, spaceRepository, spaceMemberRepository, documentRepository);

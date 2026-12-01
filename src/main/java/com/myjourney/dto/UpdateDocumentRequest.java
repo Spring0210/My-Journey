@@ -1,5 +1,6 @@
 package com.myjourney.dto;
 
+import java.time.LocalDate;
 import java.util.List;
 
 // JSON body for PUT /api/documents/{id}. All fields optional;
@@ -8,5 +9,7 @@ import java.util.List;
 public record UpdateDocumentRequest(
         String title,
         String content,
-        List<String> tags
+        List<String> tags,
+        // Journal entries only; null = unchanged. Rejected (400) on notes.
+        LocalDate entryDate
 ) {}

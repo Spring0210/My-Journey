@@ -99,14 +99,15 @@ public final class ToolSchemas {
               },
               {
                 "name": "update_document",
-                "description": "Update an existing document. Only the author can update. Pass null for fields you do not want to change. Passing an empty list for tags clears all tags.",
+                "description": "Update an existing document. Only the author can update. Pass null for fields you do not want to change. Passing an empty list for tags clears all tags. entry_date moves a journal entry (personal space) to another day; it is rejected for shared-space notes.",
                 "input_schema": {
                   "type": "object",
                   "properties": {
                     "document_id": {"type": "integer"},
                     "title":       {"type": ["string","null"]},
                     "content":     {"type": ["string","null"]},
-                    "tags":        {"type": ["array","null"], "items": {"type": "string"}}
+                    "tags":        {"type": ["array","null"], "items": {"type": "string"}},
+                    "entry_date":  {"type": ["string","null"], "format": "date", "description": "YYYY-MM-DD. Journal entries only."}
                   },
                   "required": ["document_id"]
                 }

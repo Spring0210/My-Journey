@@ -4,6 +4,7 @@ import com.myjourney.dto.AuthResponse;
 import com.myjourney.dto.ProfileResponse;
 import com.myjourney.model.RefreshToken;
 import com.myjourney.service.RefreshTokenService;
+import com.myjourney.service.UserDateService;
 import com.myjourney.service.UserService;
 import com.myjourney.repository.UserRepository;
 import com.myjourney.exception.AppException;
@@ -32,6 +33,9 @@ public class UserController {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private UserDateService userDateService;
 
     // Step 1: validate and send verification code to email
     @PostMapping("/register/send-code")
@@ -62,6 +66,19 @@ public class UserController {
             @RequestParam(required = false) String username,
             @RequestParam(required = false) MultipartFile avatar) {
         return userService.updateProfile(userId, username, avatar);
+    }
+
+    // PUT /api/profile/timezone — store the browser's IANA zone so "today"
+    // for MCP / agent-created journal entries matches the user's calendar.
+    // Body: {"timezone": "America/Los_Angeles"}. 400 on unknown zone ids.
+    @PutMapping("/profile/timezone")
+    public ResponseEntity<Void> updateTimezone(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody Map<String, String> body) {
+        Integer userId = jwtUtil.extractUserIdFromHeader(authHeader);
+        if (userId == null) return ResponseEntity.status(401).build();
+        userDateService.updateTimezone(userId, body.get("timezone"));
+        return ResponseEntity.noContent().build();
     }
 
     // POST /api/change-password/send-code — send code to logged-in user's email

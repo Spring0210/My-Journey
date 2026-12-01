@@ -196,7 +196,7 @@ public class DocumentController {
         return ResponseEntity.ok(toDetailResponse(doc));
     }
 
-    // PUT /api/documents/{id} — update title/content/tags (author only)
+    // PUT /api/documents/{id} — update title/content/tags/entryDate (author only)
     @PutMapping("/api/documents/{id}")
     public ResponseEntity<DocumentResponse> updateDocument(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
@@ -207,7 +207,7 @@ public class DocumentController {
         if (userId == null) return ResponseEntity.status(401).build();
 
         Document doc = documentService.updateDocument(
-                userId, id, req.title(), req.content(), req.tags());
+                userId, id, req.title(), req.content(), req.tags(), req.entryDate());
         return ResponseEntity.ok(toDetailResponse(doc));
     }
 

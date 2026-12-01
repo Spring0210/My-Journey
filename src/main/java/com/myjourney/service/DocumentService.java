@@ -93,10 +93,21 @@ public class DocumentService {
                                     Long docId,
                                     String title,
                                     String content,
-                                    List<String> tags) {
+                                    List<String> tags,
+                                    LocalDate entryDate) {
         Document doc = loadDocument(docId);
         if (!doc.getAuthor().getId().equals(userId)) {
             throw new AppException(HttpStatus.FORBIDDEN, "Only the author can edit this document");
+        }
+        // entry_date only has meaning for JOURNAL docs (per-day grouping and
+        // the heatmap). Refuse it on NOTEs instead of silently dropping it so
+        // callers (incl. the LLM via MCP) don't believe a date was saved.
+        if (entryDate != null) {
+            if (doc.getDocType() != Document.DocType.JOURNAL) {
+                throw new AppException(HttpStatus.BAD_REQUEST,
+                        "entry_date can only be set on journal entries");
+            }
+            doc.setEntryDate(entryDate);
         }
         if (title != null) {
             if (title.isBlank()) {

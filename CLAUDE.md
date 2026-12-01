@@ -44,7 +44,7 @@ GitHub Actions CI/CD: push to `main` → build Docker image → push to `ghcr.io
 ## Current State
 Phases 1–6 complete and live in production. The internal agent (per-space + cross-space chat, ChatDrawer mobile UI, 9 tools incl. `create_space`, multimodal images+PDF) shipped on top of Phase 6.
 
-**Phase 7 (Production Hardening): mostly done.** Backups (daily MySQL dump → private `Spring0210/my-journey-backup` repo), Flyway migrations (7 versions, `baseline-on-migrate`), and `/actuator/health` (used as a CI/CD health gate) are live. Remaining: Sentry (not wired) and signing up for an external uptime monitor against `/actuator/health` (no code change).
+**Phase 7 (Production Hardening): mostly done.** Backups (daily MySQL dump → private `Spring0210/my-journey-backup` repo), Flyway migrations (8 versions, `baseline-on-migrate`), and `/actuator/health` (used as a CI/CD health gate) are live. Remaining: Sentry (not wired) and signing up for an external uptime monitor against `/actuator/health` (no code change).
 
 **Phase 8 has been replaced by the Team KB + MCP pivot** (`docs/superpowers/specs/2026-05-19-team-kb-mcp-design.md`): the same `DocumentService` tools the agent uses will be exposed via an MCP Streamable-HTTP transport with dedicated API tokens. Smart-journaling features (on-this-day, reflection-on-save, weekly pattern) are dropped in favor of the MCP direction.
 

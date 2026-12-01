@@ -72,7 +72,8 @@ public class ToolDispatcher {
                     longRequired(args, "document_id"),
                     strOrNull(args, "title"),
                     strOrNull(args, "content"),
-                    strList(args, "tags"));
+                    strList(args, "tags"),
+                    date(args, "entry_date"));
             case ToolSchemas.NAME_ADD_COMMENT -> toolset.addComment(
                     userId,
                     longRequired(args, "document_id"),

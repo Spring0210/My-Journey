@@ -60,12 +60,14 @@ public interface DocumentToolset {
     );
 
     // Author-only. null fields mean "unchanged"; an empty tags list clears tags.
+    // entryDate re-files a JOURNAL under another day; rejected on NOTEs.
     ToolDocumentDetail updateDocument(
             Integer callerUserId,
             Long documentId,
             String title,
             String content,
-            List<String> tags
+            List<String> tags,
+            LocalDate entryDate
     );
 
     ToolComment addComment(Integer callerUserId, Long documentId, String content);
